@@ -1,0 +1,43 @@
+
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="profile card">
+  <div class="profile-header">
+    <div class="avatar"></div>
+    <div>
+      <h2>@{{ profile_user.username }}</h2>
+      <p>{{ profile_user.profile.bio }}</p>
+      <p class="muted">{{ profile_user.followers.count }} followers · {{ profile_user.following.count }} following</p>
+      {% if not is_own %}
+        <form action="{% url 'toggle_follow' profile_user.username %}" method="post">{% csrf_token %}
+          <button type="submit">{% if you_follow %}Unfollow{% else %}Follow{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if is_own %}
+  <details class="card">
+    <summary>Edit Profile</summary>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save</button>
+    </form>
+  </details>
+  {% endif %}
+
+  <h3>Posts</h3>
+  {% for p in posts %}
+    <article class="card">
+      <header class="post-header">
+        <span class="muted">{{ p.created_at|date:"M d, Y H:i" }}</span>
+      </header>
+      <p>{{ p.content|linebreaks }}</p>
+      <a href="{% url 'post_detail' p.pk %}">Open</a>
+    </article>
+  {% empty %}
+    <p class="muted">No posts yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

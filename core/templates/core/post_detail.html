@@ -1,0 +1,33 @@
+
+{% extends 'core/base.html' %}
+{% block content %}
+<article class="card">
+  <header class="post-header">
+    <a href="{% url 'profile' post.author.username %}">@{{ post.author.username }}</a>
+    <span class="muted">{{ post.created_at|date:"M d, Y H:i" }}</span>
+  </header>
+  <p>{{ post.content|linebreaks }}</p>
+  {% if post.image %}<img class="post-img" src="{{ post.image.url }}">{% endif %}
+  <footer class="post-actions">
+    <form action="{% url 'toggle_like' post.pk %}" method="post">{% csrf_token %}
+      <button type="submit">❤️ {{ post.likes.count }}</button>
+    </form>
+  </footer>
+</article>
+
+<section class="card">
+  <h3>Comments</h3>
+  <ul class="comments">
+    {% for c in post.comments.all %}
+      <li><b>@{{ c.author.username }}</b> — {{ c.text }} <span class="muted">{{ c.created_at|date:"M d, Y H:i" }}</span></li>
+    {% empty %}
+      <li class="muted">No comments yet.</li>
+    {% endfor %}
+  </ul>
+  <form action="{% url 'add_comment' post.pk %}" method="post">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button type="submit">Add Comment</button>
+  </form>
+</section>
+{% endblock %}

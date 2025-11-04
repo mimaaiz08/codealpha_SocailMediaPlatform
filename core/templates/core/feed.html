@@ -1,0 +1,28 @@
+
+{% extends 'core/base.html' %}
+{% block content %}
+  <h1>Feed</h1>
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Post</button>
+  </form>
+  {% for p in posts %}
+    <article class="card">
+      <header class="post-header">
+        <a href="{% url 'profile' p.author.username %}">@{{ p.author.username }}</a>
+        <span class="muted">{{ p.created_at|date:"M d, Y H:i" }}</span>
+      </header>
+      <p>{{ p.content|linebreaks }}</p>
+      {% if p.image %}<img class="post-img" src="{{ p.image.url }}">{% endif %}
+      <footer class="post-actions">
+        <form action="{% url 'toggle_like' p.pk %}" method="post">{% csrf_token %}
+          <button type="submit">❤️ {{ p.likes.count }}</button>
+        </form>
+        <a href="{% url 'post_detail' p.pk %}">Comments ({{ p.comments.count }})</a>
+      </footer>
+    </article>
+  {% empty %}
+    <p>No posts yet. Follow people or create one!</p>
+  {% endfor %}
+{% endblock %}
